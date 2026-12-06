@@ -11,6 +11,7 @@
 #define FPS 60
 #define DELTA_TIME (1.0f / FPS)
 #define CURSOR_OFFSET 0.13f
+#define INDENT_WIDTH 4
 
 typedef int Errno;
 
@@ -110,5 +111,6 @@ Errno write_entire_file(const char *file_path, const char *buf, size_t buf_size)
 Errno read_entire_dir(const char *dir_path, Files *files);
 
 Vec4f hex_to_vec4f(uint32_t color);
+size_t tab_width(size_t pos);
 
 #endif // COMMON_H_

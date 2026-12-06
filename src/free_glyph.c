@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdbool.h>
+#include "./common.h"
 #include "./free_glyph.h"
 
 void free_glyph_atlas_init(Free_Glyph_Atlas *atlas, FT_Face face)
@@ -77,7 +78,7 @@ void free_glyph_atlas_init(Free_Glyph_Atlas *atlas, FT_Face face)
 
 float free_glyph_atlas_cursor_pos(const Free_Glyph_Atlas *atlas, const char *text, size_t text_size, Vec2f pos, size_t col)
 {
-    for (size_t i = 0; i < text_size; ++i) {
+    for (size_t i = 0, j = 0; i < text_size; ++i) {
         if (i == col) {
             return pos.x;
         }
@@ -88,7 +89,13 @@ float free_glyph_atlas_cursor_pos(const Free_Glyph_Atlas *atlas, const char *tex
         }
 
         Glyph_Metric metric = atlas->metrics[glyph_index];
-        pos.x += metric.ax;
+        if (text[i] == '\t') {
+            size_t indent = tab_width(i + j);
+            j += indent - 1;
+            pos.x += atlas->metrics[' '].ax * (float)indent;
+        } else {
+            pos.x += metric.ax;
+        }
         pos.y += metric.ay;
     }
 
@@ -97,7 +104,7 @@ float free_glyph_atlas_cursor_pos(const Free_Glyph_Atlas *atlas, const char *tex
 
 void free_glyph_atlas_measure_line_sized(Free_Glyph_Atlas *atlas, const char *text, size_t text_size, Vec2f *pos)
 {
-    for (size_t i = 0; i < text_size; ++i) {
+    for (size_t i = 0, j = 0; i < text_size; ++i) {
         size_t glyph_index = text[i];
         // TODO: support for glyphs outside of ASCII range
         if (glyph_index >= GLYPH_METRICS_CAPACITY) {
@@ -105,14 +112,20 @@ void free_glyph_atlas_measure_line_sized(Free_Glyph_Atlas *atlas, const char *te
         }
         Glyph_Metric metric = atlas->metrics[glyph_index];
 
-        pos->x += metric.ax;
+        if (text[i] == '\t') {
+            size_t indent = tab_width(i + j);
+            j += indent - 1;
+            pos->x += atlas->metrics[' '].ax * (float)indent;
+        } else {
+            pos->x += metric.ax;
+        }
         pos->y += metric.ay;
     }
 }
 
 void free_glyph_atlas_render_line_sized(Free_Glyph_Atlas *atlas, Simple_Renderer *sr, const char *text, size_t text_size, Vec2f *pos, Vec4f color)
 {
-    for (size_t i = 0; i < text_size; ++i) {
+    for (size_t i = 0, j = 0; i < text_size; ++i) {
         size_t glyph_index = text[i];
         // TODO: support for glyphs outside of ASCII range
         if (glyph_index >= GLYPH_METRICS_CAPACITY) {
@@ -124,7 +137,13 @@ void free_glyph_atlas_render_line_sized(Free_Glyph_Atlas *atlas, Simple_Renderer
         float w  = metric.bw;
         float h  = metric.bh;
 
-        pos->x += metric.ax;
+        if (text[i] == '\t') {
+            size_t indent = tab_width(i + j);
+            j += indent - 1;
+            pos->x += atlas->metrics[' '].ax * (float)indent;
+        } else {
+            pos->x += metric.ax;
+        }
         pos->y += metric.ay;
 
         simple_renderer_image_rect(

@@ -101,6 +101,7 @@ void lexer_chop_char(Lexer *l, size_t len)
         if (x == '\n') {
             l->line += 1;
             l->bol = l->cursor;
+            l->cursor_diff = 0;
             l->x = 0;
         } else {
             if (l->atlas) {
@@ -110,7 +111,13 @@ void lexer_chop_char(Lexer *l, size_t len)
                     glyph_index = '?';
                 }
                 Glyph_Metric metric = l->atlas->metrics[glyph_index];
-                l->x += metric.ax;
+                if (x == '\t') {
+                    size_t indent = tab_width(l->cursor - 1 - l->bol + l->cursor_diff);
+                    l->cursor_diff += indent - 1;
+                    l->x += l->atlas->metrics[' '].ax * (float)indent;
+                } else {
+                    l->x += metric.ax;
+                }
             }
         }
     }
