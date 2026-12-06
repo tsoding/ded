@@ -95,6 +95,15 @@ size_t editor_cursor_row(const Editor *e)
     return e->lines.count - 1;
 }
 
+// TODO: when a tab character is in the line, visual line length can differ from
+// internal line length, we need to save the "visual cursor" column, other navigation
+// functions need that too.
+size_t editor_cursor_col(const Editor *e)
+{
+    size_t row = editor_cursor_row(e);
+    return e->cursor - e->lines.items[row].begin;
+}
+
 void editor_move_line_up(Editor *e)
 {
     editor_stop_search(e);

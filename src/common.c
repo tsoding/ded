@@ -147,3 +147,8 @@ Errno type_of_file(const char *file_path, File_Type *ft)
 #endif
     return 0;
 }
+
+size_t tab_width(size_t pos)
+{
+    return INDENT_WIDTH - pos % INDENT_WIDTH;
+}

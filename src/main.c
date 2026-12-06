@@ -161,6 +161,7 @@ int main(int argc, char **argv)
 
     bool quit = false;
     bool file_browser = false;
+    bool expand_tab = false;
     while (!quit) {
         const Uint32 start = SDL_GetTicks();
         SDL_Event event = {0};
@@ -277,6 +278,11 @@ int main(int argc, char **argv)
                     }
                     break;
 
+                    case SDLK_F4: {
+                        expand_tab ^= 1;
+                    }
+                    break;
+
                     case SDLK_F5: {
                         simple_renderer_reload_shaders(&sr);
                     }
@@ -328,8 +334,13 @@ int main(int argc, char **argv)
                         // - tabs/spaces
                         // - tab width
                         // - etc.
-                        for (size_t i = 0; i < 4; ++i) {
-                            editor_insert_char(&editor, ' ');
+                        if (expand_tab) {
+                            size_t indent = tab_width(editor_cursor_col(&editor));
+                            for (size_t i = 0; i < indent; ++i) {
+                                editor_insert_char(&editor, ' ');
+                            }
+                        } else {
+                            editor_insert_char(&editor, '\t');
                         }
                     }
                     break;
@@ -414,10 +425,12 @@ int main(int argc, char **argv)
         }
 
         {
-            int w, h;
+            int w, h, wd, hd;
             SDL_GetWindowSize(window, &w, &h);
-            // TODO(#19): update the viewport and the resolution only on actual window change
-            glViewport(0, 0, w, h);
+            if (wd != w || hd != h)
+                glViewport(0, 0, w, h);
+            wd = w;
+            hd = h;
         }
 
         Vec4f bg = hex_to_vec4f(0x181818FF);
